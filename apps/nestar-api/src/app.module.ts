@@ -6,8 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { AppReslover } from './app.resolver.js';
-import { ComponentsModule } from './components/components.module';
-import { DatabaseModule } from './database/database.module';
+import { ComponentsModule } from './components/components.module.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
 	imports: [
