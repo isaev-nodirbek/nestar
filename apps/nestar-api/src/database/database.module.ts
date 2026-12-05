@@ -1,14 +1,11 @@
 import { Module } from '@nestjs/common';
 import { InjectConnection, MongooseModule } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
-
 @Module({
 	imports: [
 		MongooseModule.forRootAsync({
 			useFactory: async () => ({
 				uri: process.env.NODE_ENV === 'production' ? process.env.MONGO_PROD : process.env.MONGO_DEV,
-				useNewUrlParser: true,
-				useUnifiedTopology: true,
 			}),
 		}),
 	],
