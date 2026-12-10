@@ -1,8 +1,14 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, UseGuards } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import * as mongoose from 'mongoose';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Resolver()
 export class MemberResolver {
@@ -21,10 +27,20 @@ export class MemberResolver {
 	}
 
 	// Authenticated(USER, ADMIN, AGENT)
+	@UseGuards(AuthGuard)
 	@Mutation(() => String)
-	public async updateMember(): Promise<string> {
+	public async updateMember(@AuthMember('_id') memberId: mongoose.ObjectId): Promise<string> {
 		console.log('Mutation: updateMember');
+		console.log(memberId);
 		return await this.memberService.updateMember();
+	}
+
+	@UseGuards(AuthGuard)
+	@Query(() => String)
+	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+		console.log('Query: checkAuth');
+		console.log('memberNick:', memberNick);
+		return `Hi ${memberNick}`;
 	}
 
 	@Query(() => String)
@@ -34,9 +50,11 @@ export class MemberResolver {
 	}
 
 	/** ADMIN */
-	//Authenticated ADMIN
+	//Authorization ADMIN
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
 	@Mutation(() => String)
-	public async getAllMemberByAdmin(): Promise<string> {
+	public async getAllMemberByAdmin(@AuthMember() AUTHMEMBER: Member): Promise<string> {
 		return this.memberService.getAllMemberByAdmin();
 	}
 

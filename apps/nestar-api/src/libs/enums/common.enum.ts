@@ -17,4 +17,5 @@ export enum Message {
 	NOT_ALOWED_REQUEST = 'Not Alloed request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png images!',
 	SELF_SUBSCRIPTION_DENIED = 'self Subscription is denied',
+	TOKEN_NOT_EXIST = 'Token do not exist',
 }
