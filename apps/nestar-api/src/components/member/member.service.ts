@@ -8,12 +8,16 @@ import { Message } from '../../libs/enums/common.enum.js';
 import { AuthService } from '../auth/auth.service.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { T } from '../../libs/types/common.js';
+import { ViewService } from '../view/view.service.js';
+import { ViewInput } from '../../libs/dto/view/view.input.js';
+import { ViewGroup } from '../../libs/enums/view.enum.js';
 
 @Injectable()
 export class MemberService {
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
 		private authService: AuthService,
+		private viewService: ViewService,
 	) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
@@ -73,15 +77,28 @@ export class MemberService {
 		return result;
 	}
 
-	public async getMember(targetId: ObjectId): Promise<Member> {
+	public async getMember(memberId: ObjectId, targetId: ObjectId): Promise<Member> {
 		const search: T = {
 			_id: targetId,
-			MemberStatus: {
+			memberStatus: {
 				$in: [MemberStatus.ACTIVE, MemberStatus.BLOCK],
 			},
 		};
 		const targetMember = await this.memberModel.findOne(search).exec();
 		if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+		if (memberId) {
+			//record view
+			const viewInput = { memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER };
+			const newView = await this.viewService.recordView(viewInput);
+
+			// increase memberView
+			if (newView) {
+				await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
+				targetMember.memberViews = (targetMember.memberViews ?? 0) + 1;
+			}
+		}
+
 		return targetMember;
 	}
 

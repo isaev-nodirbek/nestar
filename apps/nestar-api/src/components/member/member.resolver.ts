@@ -11,6 +11,7 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import type { ObjectId } from 'mongoose';
 import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
 
 @Resolver()
 export class MemberResolver {
@@ -57,11 +58,12 @@ export class MemberResolver {
 		return await this.memberService.updateMember(memberId, input);
 	}
 
+	@UseGuards(WithoutGuard)
 	@Query(() => Member)
-	public async getMember(@Args('memberId') input: string): Promise<Member> {
+	public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
 		console.log('Query: getMember');
 		const targetId = shapeIntoMongoObjectid(input);
-		return await this.memberService.getMember(targetId);
+		return await this.memberService.getMember(memberId, targetId);
 	}
 
 	/** ADMIN */
