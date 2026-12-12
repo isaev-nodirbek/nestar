@@ -9,7 +9,6 @@ import { AuthService } from '../auth/auth.service.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { T } from '../../libs/types/common.js';
 import { ViewService } from '../view/view.service.js';
-import { ViewInput } from '../../libs/dto/view/view.input.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 
 @Injectable()
@@ -154,7 +153,9 @@ export class MemberService {
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 		return result[0];
 	}
-	public async updateMemberByAdmin(): Promise<string> {
-		return 'updateMemberByAdmin executed!';
+	public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
+		const result = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
+		if (!result) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+		return result;
 	}
 }

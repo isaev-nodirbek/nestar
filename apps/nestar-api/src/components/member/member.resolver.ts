@@ -79,12 +79,16 @@ export class MemberResolver {
 	@UseGuards(RolesGuard)
 	@Query(() => Members)
 	public async getAllMembersByAdmin(@Args('input') input: MembersInquery): Promise<Members> {
+		console.log('Query: getAllMembersByAdmin');
 		return await this.memberService.getAllMemberByAdmin(input);
 	}
 
 	//Authorization ADMIN
-	@Mutation(() => String)
-	public async updateMemberByAdmin(): Promise<string> {
-		return this.memberService.updateMemberByAdmin();
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => Member)
+	public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Member> {
+		console.log('Mutation: updateMemberByAdmin');
+		return await this.memberService.updateMemberByAdmin(input);
 	}
 }
