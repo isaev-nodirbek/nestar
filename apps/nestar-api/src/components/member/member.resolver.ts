@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
 import { UseGuards } from '@nestjs/common';
-import { AgentsInquery, LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
+import { AgentsInquery, LoginInput, MemberInput, MembersInquery } from '../../libs/dto/member/member.input.js';
 import { Member, Members } from '../../libs/dto/member/member.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
@@ -77,9 +77,9 @@ export class MemberResolver {
 	//Authorization ADMIN
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
-	@Mutation(() => String)
-	public async getAllMemberByAdmin(@AuthMember() AUTHMEMBER: Member): Promise<string> {
-		return this.memberService.getAllMemberByAdmin();
+	@Query(() => Members)
+	public async getAllMembersByAdmin(@Args('input') input: MembersInquery): Promise<Members> {
+		return await this.memberService.getAllMemberByAdmin(input);
 	}
 
 	//Authorization ADMIN
