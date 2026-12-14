@@ -19,7 +19,7 @@ export class ViewService {
 
 	private async checkViewExistence(input: ViewInput): Promise<View | null> {
 		const { memberId, viewRefId } = input;
-		const search: T = { memberId: memberId, veiwRefId: viewRefId };
+		const search: T = { memberId, viewRefId };
 		return await this.viewModel.findOne(search).exec();
 	}
 }
