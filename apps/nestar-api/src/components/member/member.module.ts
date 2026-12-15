@@ -18,5 +18,6 @@ import { ViewModule } from '../view/view.module.js';
 		ViewModule,
 	],
 	providers: [MemberResolver, MemberService],
+	exports: [MemberService],
 })
 export class MemberModule {}

@@ -15,6 +15,7 @@ import { WithoutGuard } from '../auth/guards/without.guard.js';
 import * as graphqlUpload from 'graphql-upload';
 import { createWriteStream } from 'fs';
 import { Message } from '../../libs/enums/common.enum.js';
+import type { FileUpload } from 'graphql-upload';
 
 @Resolver()
 export class MemberResolver {
@@ -101,7 +102,7 @@ export class MemberResolver {
 	@Mutation((returns) => String)
 	public async imageUploader(
 		@Args({ name: 'file', type: () => graphqlUpload.GraphQLUpload })
-		{ createReadStream, filename, mimetype }: graphqlUpload.FileUpload,
+		{ createReadStream, filename, mimetype }: FileUpload,
 		@Args('target') target: String,
 	): Promise<string> {
 		console.log('Mutation: imageUploader');
