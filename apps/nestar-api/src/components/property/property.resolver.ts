@@ -1,7 +1,7 @@
 import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { PropertyService } from './property.service.js';
-import { Property } from '../../libs/dto/property/property.js';
-import { PropertyInput } from '../../libs/dto/property/property.input.js';
+import { Properties, Property } from '../../libs/dto/property/property.js';
+import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/property.input.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UseGuards } from '@nestjs/common';
 import { MemberType } from '../../libs/enums/member.enum.js';
@@ -10,6 +10,7 @@ import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import type { ObjectId } from 'mongoose';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 
 @Resolver()
 export class PropertyResolver {
@@ -38,5 +39,27 @@ export class PropertyResolver {
 		console.log('Query: getProperty');
 		const propertyId = shapeIntoMongoObjectid(input);
 		return await this.propertyService.getProperty(memberId, propertyId);
+	}
+
+	@Roles(MemberType.AGENT)
+	@UseGuards(RolesGuard)
+	@Mutation((returns) => Property)
+	public async updateProperty(
+		@Args('propertyId') input: PropertyUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Property> {
+		console.log('Mutation: updateProperty');
+		input._id = shapeIntoMongoObjectid(input._id);
+		return await this.propertyService.updateProperty(memberId, input);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query((returns) => Properties)
+	public async getProperties(
+		@Args('propertyId') input: PropertiesInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Properties> {
+		console.log('Query: getProperties');
+		return await this.propertyService.getProperties(memberId, input);
 	}
 }

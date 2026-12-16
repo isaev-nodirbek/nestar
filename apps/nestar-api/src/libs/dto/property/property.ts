@@ -2,7 +2,7 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
 import * as mongoose from 'mongoose';
 import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
 import { PropertyLocation, PropertyStatus, PropertyType } from '../../enums/property.enum.js';
-import { Member } from '../member/member.js';
+import { Member, TotalCounter } from '../member/member.js';
 
 @ObjectType()
 export class Property {
@@ -82,4 +82,13 @@ export class Property {
 
 	@Field(() => Member, { nullable: true })
 	memberData?: Member;
+}
+
+@ObjectType()
+export class Properties {
+	@Field(() => [Property])
+	list: Property[];
+
+	@Field(() => [TotalCounter], { nullable: true })
+	metaCounter: TotalCounter[];
 }
