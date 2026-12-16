@@ -136,32 +136,30 @@ export class MemberResolver {
 		console.log('Mutation: imagesUploader');
 
 		const uploadedImages: string[] = [];
-		const promisedList = files.map(
-			async (img: Promise<graphqlUpload.FileUpload>, index: number): Promise<Promise<void>> => {
-				try {
-					const { filename, mimetype, encoding, createReadStream } = await img;
+		const promisedList = files.map(async (img: Promise<graphqlUpload.FileUpload>, index: number): Promise<void> => {
+			try {
+				const { filename, mimetype, encoding, createReadStream } = await img;
 
-					const validMime = validMimeTypes.includes(mimetype);
-					if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+				const validMime = validMimeTypes.includes(mimetype);
+				if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
 
-					const imageName = getSerialForImage(filename);
-					const url = `uploads/${target}/${imageName}`;
-					const stream = createReadStream();
+				const imageName = getSerialForImage(filename);
+				const url = `uploads/${target}/${imageName}`;
+				const stream = createReadStream();
 
-					const result = await new Promise((resolve, reject) => {
-						stream
-							.pipe(createWriteStream(url))
-							.on('finish', () => resolve(true))
-							.on('error', () => reject(false));
-					});
-					if (!result) throw new Error(Message.UPLOAD_FAILED);
+				const result = await new Promise((resolve, reject) => {
+					stream
+						.pipe(createWriteStream(url))
+						.on('finish', () => resolve(true))
+						.on('error', () => reject(false));
+				});
+				if (!result) throw new Error(Message.UPLOAD_FAILED);
 
-					uploadedImages[index] = url;
-				} catch (err) {
-					console.log('Error, file missing!');
-				}
-			},
-		);
+				uploadedImages[index] = url;
+			} catch (err) {
+				console.log('Error, file missing!');
+			}
+		});
 
 		await Promise.all(promisedList);
 		return uploadedImages;
