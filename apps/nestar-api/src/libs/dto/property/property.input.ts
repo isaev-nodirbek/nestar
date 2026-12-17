@@ -170,6 +170,7 @@ export class PropertiesInquiry {
 
 @InputType()
 class APIsearch {
+	// give agents to get all properties even delete
 	@IsOptional()
 	@Field(() => PropertyStatus, { nullable: true })
 	propertyStatus?: PropertyStatus;

@@ -99,7 +99,7 @@ export class PropertyService {
 		return result;
 	}
 
-	public async getProperties(memberID: ObjectId, input: PropertiesInquiry): Promise<Properties> {
+	public async getProperties(memberId: ObjectId, input: PropertiesInquiry): Promise<Properties> {
 		const match: T = { propertyStatus: PropertyStatus.ACTIVE };
 		const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
@@ -118,7 +118,7 @@ export class PropertyService {
 							//meLiked
 
 							lookupMember,
-							{ $unwind: '$memberData' },
+							{ $unwind: '$memberData' }, // [memberDta] => memberData
 						],
 						metaCounter: [{ $count: 'total' }],
 					},
@@ -182,7 +182,7 @@ export class PropertyService {
 							{ $limit: input.limit },
 
 							lookupMember,
-							{ $unwind: '$memberData' },
+							{ $unwind: '$memberData' }, //[memberData]=> memberData
 						],
 						metaCounter: [{ $count: 'total' }],
 					},
@@ -194,6 +194,7 @@ export class PropertyService {
 		return result[0];
 	}
 
+	/** ADMIN */
 	public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
 		const { propertyStatus, propertyLocationList } = input.search;
 		const match: T = {};
@@ -254,7 +255,7 @@ export class PropertyService {
 
 	public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
 		const search: T = { _id: propertyId, propertyStatus: PropertyStatus.DELETE };
-		const result = await this.propertyModel.findOneAndUpdate(search).exec();
+		const result = await this.propertyModel.findOneAndDelete(search).exec();
 		if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
 
 		return result;
