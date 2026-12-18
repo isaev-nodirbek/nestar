@@ -7,6 +7,7 @@ import { LikeModule } from './like/like.module.js';
 import { ViewModule } from './view/view.module.js';
 import { FollowModule } from './follow/follow.module.js';
 import { BoardArticleModule } from './board-article/board-article.module.js';
+import { BoardArticleResolver } from './board-article/board-article.resolver.js';
 
 @Module({
 	imports: [
@@ -19,5 +20,6 @@ import { BoardArticleModule } from './board-article/board-article.module.js';
 		FollowModule,
 		BoardArticleModule,
 	],
+	providers: [BoardArticleResolver],
 })
 export class ComponentsModule {}

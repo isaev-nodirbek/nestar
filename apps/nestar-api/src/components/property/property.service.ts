@@ -63,7 +63,6 @@ export class PropertyService {
 
 			//meLiked
 		}
-		//@ts-ignore
 		targetProperty.memberData = await this.memberService.getMember(null, targetProperty.memberId);
 		return targetProperty;
 	}
