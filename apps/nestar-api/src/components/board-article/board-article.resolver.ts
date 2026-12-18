@@ -82,8 +82,19 @@ export class BoardArticleResolver {
 		@Args('input') input: BoardArticleUpdate,
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
-		console.log('Mutation: updateBoardArticle');
+		console.log('Mutation: updateBoardArticleByadmin');
 		input._id = shapeIntoMongoObjectid(input._id);
 		return this.boardArticleService.updateBoardArticleByadmin(input);
+	}
+
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	public async removeBoardArticlesByAdmin(
+		@Args('articleId') input: string,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<BoardArticle | null> {
+		console.log('Mutation: removeBoardArticlesByAdmin');
+		const articleId = shapeIntoMongoObjectid(input);
+		return this.boardArticleService.removeBoardArticlesByAdmin(articleId);
 	}
 }
