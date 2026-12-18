@@ -4,7 +4,11 @@ import { Model, ObjectId } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { ViewService } from '../view/view.service.js';
-import { BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
+import {
+	AllBoardArticlesInquiry,
+	BoardArticleInput,
+	BoardArticlesInquiry,
+} from '../../libs/dto/board-article/board-article.input.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { MemberService } from '../member/member.service.js';
 import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
@@ -62,17 +66,17 @@ export class BoardArticleService {
 	}
 
 	public async updateBoardArticle(memberId: ObjectId, input: BoardArticleUpdate): Promise<BoardArticle> {
-		const { _id, ...changes } = input;
+		const { _id, articleStatus } = input;
 
 		const result = await this.boardArticleModel
-			.findOneAndUpdate({ _id, memberId, articleStatus: BoardArticleStatus.ACTIVE }, changes, {
+			.findOneAndUpdate({ _id: _id, memberId: memberId, articleStatus: BoardArticleStatus.ACTIVE }, input, {
 				new: true,
 			})
 			.exec();
 
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
-		if (changes.articleStatus === BoardArticleStatus.DELETE) {
+		if (articleStatus === BoardArticleStatus.DELETE) {
 			await this.memberService.memberStatsEditor({
 				_id: memberId,
 				targetKey: 'memberArticles',
@@ -117,10 +121,68 @@ export class BoardArticleService {
 		return result[0];
 	}
 
+	/** ADMIN */
+	public async getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry): Promise<BoardArticles> {
+		const { articleCategory, articleStatus } = input.search;
+		const match: T = {};
+		const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
+
+		if (articleStatus) match.articleStatus = articleStatus;
+		if (articleCategory) match.articleCategory = articleCategory;
+
+		const result = await this.boardArticleModel
+			.aggregate([
+				{ $match: match },
+				{ $sort: sort },
+				{
+					$facet: {
+						list: [
+							{ $skip: (input.page - 1) * input.limit },
+							{ $limit: input.limit },
+
+							lookupMember,
+							{ $unwind: '$memberData' }, //[memberData]=> memberData
+						],
+						metaCounter: [{ $count: 'total' }],
+					},
+				},
+			])
+			.exec();
+		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+		return result[0];
+	}
+
 	public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle | null> {
 		const { _id, targetKey, modifier } = input;
 		return await this.boardArticleModel
 			.findOneAndUpdate({ _id }, { $inc: { [targetKey]: modifier } }, { new: true })
 			.exec();
+	}
+
+	public async updateBoardArticleByadmin(input: BoardArticleUpdate): Promise<BoardArticle> {
+		const { _id, articleStatus } = input;
+
+		const result = await this.boardArticleModel
+			.findOneAndUpdate({ _id, articleStatus: BoardArticleStatus.ACTIVE }, input, {
+				new: true,
+			})
+			.exec();
+
+		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+		if (articleStatus === BoardArticleStatus.DELETE) {
+			await this.memberService.memberStatsEditor({
+				_id: result.memberId,
+				targetKey: 'memberArticles',
+				modifier: -1,
+			});
+		}
+		return result;
+	}
+
+	public async removeBoardArticlesByAdmin(input: StatisticModifier): Promise<BoardArticle | null> {
+		const { _id, targetKey, modifier } = input;
+		return await this.boardArticleModel.findOneAndUpdate(_id, { $in: { [targetKey]: modifier } }, { new: true }).exec();
 	}
 }

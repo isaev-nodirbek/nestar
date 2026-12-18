@@ -2,13 +2,20 @@ import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { BoardArticleService } from './board-article.service.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
-import { BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
+import {
+	AllBoardArticlesInquiry,
+	BoardArticleInput,
+	BoardArticlesInquiry,
+} from '../../libs/dto/board-article/board-article.input.js';
 import type { ObjectId } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { shapeIntoMongoObjectid } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Resolver()
 export class BoardArticleResolver {
@@ -54,5 +61,29 @@ export class BoardArticleResolver {
 	): Promise<BoardArticles> {
 		console.log('Query: getBoardArticles');
 		return await this.boardArticleService.getBoardArticles(memberId, input);
+	}
+
+	/** ADMIN */
+
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Query((returns) => BoardArticles)
+	public async getAllBoardArticlesByAdmin(
+		@Args('input') input: AllBoardArticlesInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<BoardArticles> {
+		console.log('Query: getAllBoardArticlesByAdmin');
+		return await this.boardArticleService.getAllBoardArticlesByAdmin(input);
+	}
+
+	@Roles(MemberType.ADMIN)
+	@Mutation((returns) => BoardArticle)
+	public async updateBoardArticleByadmin(
+		@Args('input') input: BoardArticleUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<BoardArticle> {
+		console.log('Mutation: updateBoardArticle');
+		input._id = shapeIntoMongoObjectid(input._id);
+		return this.boardArticleService.updateBoardArticleByadmin(input);
 	}
 }
