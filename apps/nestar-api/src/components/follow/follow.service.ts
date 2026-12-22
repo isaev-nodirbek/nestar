@@ -1,0 +1,42 @@
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, ObjectId } from 'mongoose';
+import { Follower, Following } from '../../libs/dto/follow/follow.js';
+import { MemberService } from '../member/member.service.js';
+import { ViewService } from '../view/view.service.js';
+import { Message } from '../../libs/enums/common.enum.js';
+
+@Injectable()
+export class FollowService {
+	constructor(
+		@InjectModel('Follow') private readonly followModel: Model<Follower | Following>,
+		private memberService: MemberService,
+	) {}
+
+	public async subscribe(followerId: ObjectId, followingId: ObjectId): Promise<Follower> {
+		if (followerId.toString() === followingId.toString()) {
+			throw new InternalServerErrorException(Message.SELF_SUBSCRIPTION_DENIED);
+		}
+		const targetMember = await this.memberService.getMember(null, followingId);
+		if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+		const result = await this.registerSubscription(followerId, followingId);
+
+		await this.memberService.memberStatsEditor({ _id: followerId, targetKey: 'memberFollowings', modifier: 1 });
+		await this.memberService.memberStatsEditor({ _id: followingId, targetKey: 'memberFollowers', modifier: 1 });
+
+		return result;
+	}
+
+	private async registerSubscription(followerId: ObjectId, followingId: ObjectId): Promise<Follower> {
+		try {
+			return await this.followModel.create({
+				followingId: followingId,
+				followerId: followerId,
+			});
+		} catch (err) {
+			console.error('Error, Service.model:', err);
+			throw new BadRequestException(Message.CREATE_FAILED);
+		}
+	}
+}
