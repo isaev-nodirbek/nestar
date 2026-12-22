@@ -1,11 +1,13 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { FollowService } from './follow.service.js';
 import { UseGuards } from '@nestjs/common';
-import { Follower } from '../../libs/dto/follow/follow.js';
+import { Follower, Followers, Followings } from '../../libs/dto/follow/follow.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
-import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import type { ObjectId } from 'mongoose';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
+import { FollowInquiry } from '../../libs/dto/follow/follow.input.js';
 
 @Resolver()
 export class FollowResolver {
@@ -13,9 +15,47 @@ export class FollowResolver {
 
 	@UseGuards(AuthGuard)
 	@Mutation((returns) => Follower)
-	public async subscribe(@Args('input') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Follower> {
+	public async subscribe(
+		@Args('input') input: string,
+		@AuthMember('_id') memberId: ObjectId, //
+	): Promise<Follower> {
 		console.log('Mutation: subscribe');
-		const followingId = shapeIntoMongoObjectid(input);
+		const followingId = shapeIntoMongoObjectId(input);
 		return await this.followService.subscribe(memberId, followingId);
+	}
+
+	@UseGuards(AuthGuard)
+	@Mutation((returns) => Follower)
+	public async unsubscribe(
+		@Args('input') input: string,
+		@AuthMember('_id') memberId: ObjectId, //
+	): Promise<Follower> {
+		console.log('Mutation: unsubscribe');
+		const followingId = shapeIntoMongoObjectId(input);
+		return await this.followService.unsubscribe(memberId, followingId);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query((returns) => Followings)
+	public async getMemberFollowings(
+		@Args('input') input: FollowInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Followings> {
+		console.log('Query, getMemberFollowings');
+		const { followerId } = input.search;
+		input.search.followerId = shapeIntoMongoObjectId(followerId);
+		return await this.followService.getMemberFollowings(memberId, input);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query((returns) => Followers)
+	public async getMemberFollowers(
+		@Args('input') input: FollowInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Followers> {
+		console.log('Query: getMemberFollowers');
+		const { followingId } = input.search;
+		input.search.followingId = shapeIntoMongoObjectId(followingId);
+		return await this.followService.getMemberFollowers(memberId, input);
 	}
 }

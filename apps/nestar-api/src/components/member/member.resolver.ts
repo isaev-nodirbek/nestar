@@ -10,7 +10,7 @@ import { MemberType } from '../../libs/enums/member.enum.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import type { ObjectId } from 'mongoose';
-import { getSerialForImage, shapeIntoMongoObjectid, validMimeTypes } from '../../libs/config.js';
+import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import * as graphqlUpload from 'graphql-upload';
 import { createWriteStream } from 'fs';
@@ -66,7 +66,7 @@ export class MemberResolver {
 	@Query(() => Member)
 	public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
 		console.log('Query: getMember');
-		const targetId = shapeIntoMongoObjectid(input);
+		const targetId = shapeIntoMongoObjectId(input);
 		return await this.memberService.getMember(memberId, targetId);
 	}
 
@@ -84,7 +84,7 @@ export class MemberResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Member> {
 		console.log('Mutation: likeTargetMember');
-		const likeRefId = shapeIntoMongoObjectid(input);
+		const likeRefId = shapeIntoMongoObjectId(input);
 		return await this.memberService.likeTargetMember(memberId, likeRefId);
 	}
 

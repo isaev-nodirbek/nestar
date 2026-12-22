@@ -17,7 +17,7 @@ import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { ViewService } from '../view/view.service.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
-import { lookupMember, shapeIntoMongoObjectid } from '../../libs/config.js';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 
 import { LikeService } from '../like/like.service.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
@@ -149,7 +149,7 @@ export class PropertyService {
 			options,
 			text,
 		} = input.search;
-		if (memberId) match.memberId = shapeIntoMongoObjectid(memberId);
+		if (memberId) match.memberId = shapeIntoMongoObjectId(memberId);
 		if (locationList) match.propertyLocation = { $in: locationList };
 		if (roomsList) match.propertyRooms = { $in: roomsList };
 		if (bedsList) match.propertyBeds = { $in: bedsList };

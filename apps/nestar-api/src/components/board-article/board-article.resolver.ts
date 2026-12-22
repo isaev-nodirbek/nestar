@@ -10,7 +10,7 @@ import {
 import type { ObjectId } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
-import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -38,7 +38,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Query: getBoardArticle');
-		const articleId = shapeIntoMongoObjectid(input);
+		const articleId = shapeIntoMongoObjectId(input);
 		return await this.boardArticleService.getBoardArticle(memberId, articleId);
 	}
 
@@ -49,7 +49,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Mutation: updateBoardArticle');
-		input._id = shapeIntoMongoObjectid(input._id);
+		input._id = shapeIntoMongoObjectId(input._id);
 		return this.boardArticleService.updateBoardArticle(memberId, input);
 	}
 
@@ -70,7 +70,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Mutation: likeTargetBoardArticle');
-		const likeRefId = shapeIntoMongoObjectid(input);
+		const likeRefId = shapeIntoMongoObjectId(input);
 		return await this.boardArticleService.likeTargetBoardArticle(memberId, likeRefId);
 	}
 
@@ -94,7 +94,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Mutation: updateBoardArticleByadmin');
-		input._id = shapeIntoMongoObjectid(input._id);
+		input._id = shapeIntoMongoObjectId(input._id);
 		return this.boardArticleService.updateBoardArticleByadmin(input);
 	}
 
@@ -105,7 +105,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle | null> {
 		console.log('Mutation: removeBoardArticlesByAdmin');
-		const articleId = shapeIntoMongoObjectid(input);
+		const articleId = shapeIntoMongoObjectId(input);
 		return this.boardArticleService.removeBoardArticlesByAdmin(articleId);
 	}
 }

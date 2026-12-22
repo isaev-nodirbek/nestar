@@ -7,7 +7,7 @@ import type { ObjectId } from 'mongoose';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { Comment, Comments } from '../../libs/dto/comment/comment.js';
 import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
-import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
@@ -34,7 +34,7 @@ export class CommentResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Comment> {
 		console.log('Mutation: updateComment');
-		input._id = shapeIntoMongoObjectid(input._id);
+		input._id = shapeIntoMongoObjectId(input._id);
 		return this.commentService.updateComment(memberId, input);
 	}
 
@@ -45,7 +45,7 @@ export class CommentResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Comments> {
 		console.log('Query: getComments');
-		input.search.commentRefId = shapeIntoMongoObjectid(input.search.commentRefId);
+		input.search.commentRefId = shapeIntoMongoObjectId(input.search.commentRefId);
 		const result = await this.commentService.getComments(memberId, input);
 		return result;
 	}
@@ -58,7 +58,7 @@ export class CommentResolver {
 	public async removeCommentByAdmin(@Args('commentId') input: string): Promise<Comment> {
 		console.log('Mutation: removeCommentByAdmin');
 
-		const commentId = shapeIntoMongoObjectid(input);
+		const commentId = shapeIntoMongoObjectId(input);
 
 		return await this.commentService.removeCommentByAdmin(commentId);
 	}

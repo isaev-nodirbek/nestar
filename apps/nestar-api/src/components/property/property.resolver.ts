@@ -14,7 +14,7 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import type { ObjectId } from 'mongoose';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
-import { shapeIntoMongoObjectid } from '../../libs/config.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { Member } from '../../libs/dto/member/member.js';
@@ -44,7 +44,7 @@ export class PropertyResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Property> {
 		console.log('Query: getProperty');
-		const propertyId = shapeIntoMongoObjectid(input);
+		const propertyId = shapeIntoMongoObjectId(input);
 		return await this.propertyService.getProperty(memberId, propertyId);
 	}
 
@@ -56,7 +56,7 @@ export class PropertyResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Property> {
 		console.log('Mutation: updateProperty');
-		input._id = shapeIntoMongoObjectid(input._id);
+		input._id = shapeIntoMongoObjectId(input._id);
 		return await this.propertyService.updateProperty(memberId, input);
 	}
 
@@ -88,7 +88,7 @@ export class PropertyResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Property> {
 		console.log('Mutation: likeTargetProperty');
-		const likeRefId = shapeIntoMongoObjectid(input);
+		const likeRefId = shapeIntoMongoObjectId(input);
 		return await this.propertyService.likeTargetProperty(memberId, likeRefId);
 	}
 
@@ -118,7 +118,7 @@ export class PropertyResolver {
 	@Mutation((returns) => Property)
 	public async removePropertyByAdmin(@Args('propertyId') input: string): Promise<Property> {
 		console.log('Mutation: removePropertyByAdmin');
-		const propertyId = shapeIntoMongoObjectid(input);
+		const propertyId = shapeIntoMongoObjectId(input);
 		return this.propertyService.removePropertyByAdmin(propertyId);
 	}
 }
