@@ -17,7 +17,7 @@ import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { ViewService } from '../view/view.service.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 
 import { LikeService } from '../like/like.service.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
@@ -122,7 +122,7 @@ export class PropertyService {
 							{ $skip: (input.page - 1) * input.limit },
 							{ $limit: input.limit },
 							//meLiked
-
+							lookupAuthMemberLiked(memberId),
 							lookupMember,
 							{ $unwind: '$memberData' }, // [memberDta] => memberData
 						],

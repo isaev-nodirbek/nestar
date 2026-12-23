@@ -41,7 +41,7 @@ export class Follower {
 	meFollowed?: MeFollowed[];
 
 	@Field(() => Member, { nullable: true })
-	followerData?: Member;
+	followerData?: Member | null;
 }
 
 @ObjectType()
@@ -70,7 +70,7 @@ export class Following {
 	meFollowed?: MeFollowed[];
 
 	@Field(() => Member, { nullable: true })
-	followingData?: Member;
+	followingData?: Member | null;
 }
 
 @ObjectType()

@@ -14,7 +14,7 @@ import { MemberService } from '../member/member.service.js';
 import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
 import { StatisticModifier, T } from '../../libs/types/common.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import { LikeService } from '../like/like.service.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
@@ -113,7 +113,7 @@ export class BoardArticleService {
 						list: [
 							{ $skip: (input.page - 1) * input.limit },
 							{ $limit: input.limit },
-
+							lookupAuthMemberLiked(memberId),
 							lookupMember,
 							{ $unwind: '$memberData' }, //[memberData]=> memberData
 						],
