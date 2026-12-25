@@ -43,7 +43,10 @@ export class LikeService {
 
 	public async getFavoriteProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties | null> {
 		const { page, limit } = input;
-		const match: T = { LikeGroup: LikeGroup.PROPERTY, memberId: memberId };
+		const match: T = {
+			likeGroup: LikeGroup.PROPERTY,
+			memberId: memberId,
+		};
 
 		const data: T = await this.likeModel
 			.aggregate([

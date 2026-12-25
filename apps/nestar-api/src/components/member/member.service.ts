@@ -31,9 +31,7 @@ export class MemberService {
 
 		try {
 			const result = await this.memberModel.create(input);
-			// Authentication via token
-			const accessToken = await this.authService.createToken(result);
-			console.log('accessToken', accessToken);
+			result.accessToken = await this.authService.createToken(result);
 			return result;
 		} catch (err) {
 			console.error('Error, Service.Model:', err);

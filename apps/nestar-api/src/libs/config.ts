@@ -43,7 +43,7 @@ export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id')
 				{
 					$match: {
 						$expr: {
-							$and: [{ $eq: ['likRefId', '$$localLikeRefId'] }, { $eq: ['$memberId', '$$localMemberId'] }],
+							$and: [{ $eq: ['$likRefId', '$$localLikeRefId'] }, { $eq: ['$memberId', '$$localMemberId'] }],
 						},
 					},
 				},
@@ -71,8 +71,8 @@ export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
 		$lookup: {
 			from: 'follows',
 			let: {
-				localFollowerId: followerId,
-				localFollowingId: followingId,
+				localFollowerId: followerId, // obuna bo'lgan odam
+				localFollowingId: followingId, // follow bo'lingan odam
 				localMyFavorite: true,
 			},
 			pipeline: [
@@ -92,7 +92,7 @@ export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
 					},
 				},
 			],
-			as: 'mefollowed',
+			as: 'meFollowed',
 		},
 	};
 };

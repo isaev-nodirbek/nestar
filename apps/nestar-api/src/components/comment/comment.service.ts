@@ -17,7 +17,7 @@ export class CommentService {
 	constructor(
 		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
 		private memberSerivce: MemberService,
-		private propertySerivce: PropertyService,
+		private propertyService: PropertyService,
 		private boardArticleService: BoardArticleService,
 	) {}
 
@@ -33,7 +33,7 @@ export class CommentService {
 
 		switch (input.commentGroup) {
 			case CommentGroup.PROPERTY:
-				await this.propertySerivce.propertyStatsEditor({
+				await this.propertyService.propertyStatsEditor({
 					_id: input.commentRefId,
 					targetKey: 'propertyComments',
 					modifier: 1,
